@@ -1,5 +1,7 @@
 name: Build Nova APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -12,5 +14,6 @@ jobs:
       - run: unzip -o nova.zip
       - run: curl -fL -o src/main/assets/hand_landmarker.task https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
       - run: gradle assembleDebug
-      - uses: actions/upload-artifact@v4
-        with: { name: Nova-APK, path: build/outputs/apk/debug/*.apk }
+      - run: cp build/outputs/apk/debug/*.apk Nova.apk && gh release create "v${{ github.run_number }}" Nova.apk --title "Nova ${{ github.run_number }}" --notes "Auto build"
+        env:
+          GH_TOKEN: ${{ github.token }}
